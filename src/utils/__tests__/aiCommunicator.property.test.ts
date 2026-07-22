@@ -457,8 +457,10 @@ describe('AICommunicator - Property-Based Tests', () => {
               case 'openai':
                 expect(body.model).toBe(model);
                 expect(body.messages).toBeDefined();
-                expect(body.messages[0].role).toBe('user');
-                expect(body.messages[0].content).toBe(prompt);
+                // messages[0] is the system prompt, messages[1] carries the user prompt
+                expect(body.messages[0].role).toBe('system');
+                expect(body.messages[1].role).toBe('user');
+                expect(body.messages[1].content).toBe(prompt);
                 expect(body.temperature).toBe(0.7);
                 break;
               case 'gemini':

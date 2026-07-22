@@ -130,13 +130,37 @@ class DOMObserverImpl {
       return;
     }
 
-    // Create a temporary container to parse the highlighted HTML
+    // Create a temporary container to parse the highlighted HTML.
+    // The surrounding (non-mention) text and the matched mention are both
+    // HTML-escaped before being inserted, so characters like '<', '>' or '&'
+    // in the comment cannot corrupt the parsed markup (which would drop the
+    // highlight span, e.g. "</@BoongAI") or inject arbitrary HTML.
     const container = document.createElement("div");
+    const escapeHtml = (value: string): string =>
+      value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    const highlightStyle =
+      "background: linear-gradient(90deg, #4267B2 0%, #5890FF 100%); color: white; padding: 2px 4px; border-radius: 3px; font-weight: 500;";
+
+    let html = "";
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
     this.mentionRegex.lastIndex = 0; // Reset regex state
-    container.innerHTML = text.replace(
-      this.mentionRegex,
-      '<span class="boongai-mention-highlight" style="background: linear-gradient(90deg, #4267B2 0%, #5890FF 100%); color: white; padding: 2px 4px; border-radius: 3px; font-weight: 500;">$&</span>',
-    );
+    while ((match = this.mentionRegex.exec(text)) !== null) {
+      html += escapeHtml(text.slice(lastIndex, match.index));
+      html += `<span class="boongai-mention-highlight" style="${highlightStyle}">${escapeHtml(
+        match[0],
+      )}</span>`;
+      lastIndex = match.index + match[0].length;
+      // Guard against zero-length matches causing an infinite loop
+      if (match.index === this.mentionRegex.lastIndex) {
+        this.mentionRegex.lastIndex++;
+      }
+    }
+    html += escapeHtml(text.slice(lastIndex));
+    container.innerHTML = html;
 
     // Replace the text node with the highlighted content
     while (container.firstChild) {

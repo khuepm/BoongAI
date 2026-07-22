@@ -35,6 +35,7 @@ class PopupUI {
     this.connectionIndicator = document.getElementById('connection-indicator') as HTMLElement;
     this.validationError = document.getElementById('validation-error') as HTMLElement;
     this.testConnectionBtn = document.getElementById('test-connection') as HTMLButtonElement;
+    this.apiGuideLink = document.getElementById('api-guide-link') as HTMLAnchorElement;
     this.guideSection = document.getElementById('guide-section') as HTMLElement;
     this.closeGuideBtn = document.getElementById('close-guide') as HTMLButtonElement;
     this.openProviderSiteBtn = document.getElementById('open-provider-site') as HTMLButtonElement;
