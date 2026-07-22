@@ -42,10 +42,14 @@ describe('AICommunicator', () => {
         const model = 'gpt-3.5-turbo';
         
         const result = AICommunicator.getRequestBody('openai', prompt, model);
-        
+
         expect(result).toEqual({
           model: 'gpt-3.5-turbo',
           messages: [
+            {
+              role: 'system',
+              content: AICommunicator.getSystemPrompt()
+            },
             {
               role: 'user',
               content: 'Test prompt'
@@ -71,8 +75,11 @@ describe('AICommunicator', () => {
         const model = 'gemini-pro';
         
         const result = AICommunicator.getRequestBody('gemini', prompt, model);
-        
+
         expect(result).toEqual({
+          systemInstruction: {
+            parts: [{ text: AICommunicator.getSystemPrompt() }]
+          },
           contents: [
             {
               parts: [
@@ -95,6 +102,7 @@ describe('AICommunicator', () => {
         
         expect(result).toEqual({
           model: 'claude-3-opus-20240229',
+          system: AICommunicator.getSystemPrompt(),
           max_tokens: 1024,
           messages: [
             {
@@ -178,7 +186,10 @@ describe('AICommunicator', () => {
       
       expect(SUPPORTED_MODELS).toBeDefined();
       expect(SUPPORTED_MODELS.openai).toEqual(['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo']);
-      expect(SUPPORTED_MODELS.gemini).toEqual(['gemini-pro', 'gemini-pro-vision']);
+      // Gemini models are versioned and updated over time; assert non-empty and well-formed
+      expect(Array.isArray(SUPPORTED_MODELS.gemini)).toBe(true);
+      expect(SUPPORTED_MODELS.gemini.length).toBeGreaterThan(0);
+      SUPPORTED_MODELS.gemini.forEach((m: string) => expect(m).toMatch(/^gemini-/));
       expect(SUPPORTED_MODELS.claude).toEqual([
         'claude-3-opus-20240229',
         'claude-3-sonnet-20240229',

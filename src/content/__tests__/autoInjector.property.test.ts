@@ -261,6 +261,10 @@ describe('AutoInjector Property-Based Tests', () => {
           fc.stringMatching(/^[a-zA-Z0-9_-]{1,50}$/),
           fc.string({ minLength: 5, maxLength: 100 }).filter(s => s.trim().length > 3),
           async (commentId, aiResponse) => {
+            // Reset DOM at the start of every run so stale elements from a
+            // previous iteration can't be matched by querySelector.
+            document.body.innerHTML = '';
+
             // Setup: Create complete mock environment with proper structure
             const commentElement = document.createElement('div');
             commentElement.setAttribute('role', 'article');
@@ -352,12 +356,19 @@ describe('AutoInjector Property-Based Tests', () => {
     it('Feature: boongai-facebook-assistant, **Validates: Requirements 15.3**', () => {
       fc.assert(
         fc.property(
-          fc.string({ minLength: 8001, maxLength: 10000 }).filter(s => {
-            // Filter to ensure meaningful content that won't be heavily sanitized
-            // Count alphanumeric characters to ensure substantial content
-            const alphanumeric = s.match(/[a-zA-Z0-9]/g) || [];
-            return alphanumeric.length > 1000; // At least 1000 alphanumeric chars
-          }),
+          // Build the long input from characters that survive sanitization and
+          // carry no markdown syntax, so formatReply always exceeds the limit
+          // and truncation is deterministic. (A random unicode string can be
+          // shrunk below 8000 chars by sanitization, which both breaks the
+          // property and makes fast-check shrinking pathologically slow.)
+          fc
+            .array(
+              fc.constantFrom(
+                ...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 '.split('')
+              ),
+              { minLength: 8001, maxLength: 8500 }
+            )
+            .map((chars) => chars.join('')),
           (longResponse) => {
             // Action: Format reply
             const formattedReply = AutoInjector.formatReply(longResponse);

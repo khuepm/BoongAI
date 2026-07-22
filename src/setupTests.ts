@@ -5,6 +5,12 @@ import { TextEncoder, TextDecoder } from 'util';
 global.TextEncoder = TextEncoder;
 global.TextDecoder = TextDecoder as any;
 
+// jsdom does not implement scrollIntoView; polyfill it so DOM-manipulating
+// code (e.g. AutoInjector.generateReply) can run under tests.
+if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = function scrollIntoView() {};
+}
+
 // Mock Web Crypto API
 const mockCrypto = {
   getRandomValues: (arr: Uint8Array) => {

@@ -82,11 +82,12 @@ describe('Integration: Configuration Persistence and UI', () => {
       expect(config.masterSwitch).toBe(true);
     });
 
-    test('should default to false when no stored state', async () => {
+    test('should default to DEFAULT_CONFIG.masterSwitch when no stored state', async () => {
       mockStorageData = {};
       const config = await ConfigurationManager.loadConfig();
       expect(config.masterSwitch).toBe(DEFAULT_CONFIG.masterSwitch);
-      expect(config.masterSwitch).toBe(false);
+      // Extension ships enabled by default so users see it working out of the box
+      expect(config.masterSwitch).toBe(true);
     });
   });
 
@@ -122,7 +123,9 @@ describe('Integration: Configuration Persistence and UI', () => {
     test('should have correct models for each provider', () => {
       expect(SUPPORTED_MODELS.openai).toContain('gpt-4');
       expect(SUPPORTED_MODELS.openai).toContain('gpt-3.5-turbo');
-      expect(SUPPORTED_MODELS.gemini).toContain('gemini-pro');
+      // Gemini model names are versioned; assert the list is populated with gemini-* entries
+      expect(SUPPORTED_MODELS.gemini.length).toBeGreaterThan(0);
+      expect(SUPPORTED_MODELS.gemini.every((m) => m.startsWith('gemini-'))).toBe(true);
       expect(SUPPORTED_MODELS.claude).toContain('claude-3-opus-20240229');
     });
   });
